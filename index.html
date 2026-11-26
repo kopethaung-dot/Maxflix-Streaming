@@ -2550,7 +2550,9 @@ window.addEventListener('pageshow', clearSearchInputs);
    title keywords, then 'international' — so nothing disappears from All.
    Premium uses the existing `isPremium` flag; the subscription gate in
    openPlayer() is unchanged, so a Premium card still asks non-subscribers
-   to buy Premium when tapped. */
+   to buy Premium when tapped. Premium videos appear ONLY in the Premium
+   tab — All / Myanmar / Japan / International show free videos only
+   (Peta's choice, 2026-11-26). */
 let adultSubTab = 'all';
 function getAdultOrigin(m){
   const raw = String(m.origin || m.country || m.region || '').trim().toLowerCase();
@@ -2583,11 +2585,12 @@ function renderAdultSection(){
     return;
   }
   const adults = movies.filter(m => m.category === 'adult');
+  const freeAdults = adults.filter(m => !m.isPremium);
   const counts = {
-    all: adults.length,
-    myanmar: adults.filter(m => getAdultOrigin(m) === 'myanmar').length,
-    japan: adults.filter(m => getAdultOrigin(m) === 'japan').length,
-    international: adults.filter(m => getAdultOrigin(m) === 'international').length,
+    all: freeAdults.length,
+    myanmar: freeAdults.filter(m => getAdultOrigin(m) === 'myanmar').length,
+    japan: freeAdults.filter(m => getAdultOrigin(m) === 'japan').length,
+    international: freeAdults.filter(m => getAdultOrigin(m) === 'international').length,
     premium: adults.filter(m => m.isPremium).length
   };
   if(tabsEl){
@@ -2598,9 +2601,9 @@ function renderAdultSection(){
       if(c) c.textContent = counts[b.dataset.adultTab] ? `(${counts[b.dataset.adultTab]})` : '';
     });
   }
-  let list = adults;
+  let list = freeAdults;
   if(adultSubTab === 'premium') list = adults.filter(m => m.isPremium);
-  else if(adultSubTab !== 'all') list = adults.filter(m => getAdultOrigin(m) === adultSubTab);
+  else if(adultSubTab !== 'all') list = freeAdults.filter(m => getAdultOrigin(m) === adultSubTab);
   countEl.textContent = list.length + ' ခု';
   grid.innerHTML = list.length ? list.map(movieCardHtml).join('') : `<div class="empty-page">${ADULT_TAB_EMPTY[adultSubTab] || 'မထည့်ရသေးပါ'}</div>`;
   wireCards(grid);
