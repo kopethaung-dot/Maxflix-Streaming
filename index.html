@@ -360,9 +360,17 @@
   .page.open{display:block;}
   .page-title{font-family:var(--font-display);font-size:32px;letter-spacing:1px;margin-bottom:4px;}
   .page-sub{color:var(--ink-faint);font-size:13px;margin-bottom:26px;}
-  .genre-filter-row{display:flex;align-items:center;gap:10px;margin:-14px 0 20px;font-size:13.5px;color:var(--ink-dim);}
+  .genre-filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-14px 0 20px;font-size:13.5px;color:var(--ink-dim);}
   .genre-filter-row select{background:var(--bg-card);color:var(--ink);border:1px solid var(--line);
     border-radius:6px;padding:6px 10px;font-size:13.5px;}
+  /* ---------- 18+ sub-tabs (Myanmar / Japan / International / Premium) ---------- */
+  .adult-subtabs{display:flex;gap:8px;overflow-x:auto;margin:-6px 0 18px;padding-bottom:4px;scrollbar-width:none;}
+  .adult-subtabs::-webkit-scrollbar{display:none;}
+  .adult-subtab{flex:0 0 auto;padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:var(--bg-card);color:var(--ink-dim);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .adult-subtab:hover{color:var(--ink);}
+  .adult-subtab.active{color:#fff;background:var(--accent-grad);border-color:transparent;box-shadow:0 3px 10px rgba(229,9,20,.35);}
+  .adult-subtab.premium-tab.active{background:linear-gradient(100deg,#8a6d1b,#d4a62a 55%,#f0cd6b);color:#0a0a0d;box-shadow:0 3px 10px rgba(212,166,42,.4);}
+  .adult-subtab .cnt{opacity:.75;font-weight:500;margin-left:2px;}
   .modal-rating-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;}
   .rating-btn{background:var(--bg-card);color:var(--ink-dim);border:1px solid var(--line);border-radius:20px;
     padding:6px 14px;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
@@ -467,6 +475,12 @@
   .modal-title{font-family:var(--font-display);font-size:24px;letter-spacing:1px;margin-bottom:6px;}
   .modal-meta{font-size:12px;color:var(--gold);margin-bottom:10px;}
   .modal-desc{font-size:14px;color:var(--ink-dim);}
+  .modal-source{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .modal-source .btn{padding:10px 18px;font-size:13.5px;}
+  .modal-source-note{font-size:12.5px;color:var(--ink-dim);}
+  .modal-source-name{font-size:13.5px;color:var(--ink-dim);}
+  .modal-no-video{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;padding:24px 18px;text-align:center;color:var(--ink-dim);font-size:14px;}
+  .modal-no-video .btn{padding:11px 20px;font-size:14px;}
   .modal-ep-list{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
   .modal-ep-list-title{font-family:var(--font-display);font-size:16px;letter-spacing:.5px;margin-bottom:12px;}
   .modal-related{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);}
@@ -840,6 +854,13 @@
 <div id="view-adult" class="page">
   <div class="page-title">18+</div>
   <div class="page-sub" id="adultCount"></div>
+  <div class="adult-subtabs" id="adultSubtabs" style="display:none;">
+    <button class="adult-subtab active" data-adult-tab="all">အားလုံး <span class="cnt" data-cnt="all"></span></button>
+    <button class="adult-subtab" data-adult-tab="myanmar">🇲🇲 Myanmar <span class="cnt" data-cnt="myanmar"></span></button>
+    <button class="adult-subtab" data-adult-tab="japan">🇯🇵 Japan <span class="cnt" data-cnt="japan"></span></button>
+    <button class="adult-subtab" data-adult-tab="international">🌍 International <span class="cnt" data-cnt="international"></span></button>
+    <button class="adult-subtab premium-tab" data-adult-tab="premium">⭐ Premium <span class="cnt" data-cnt="premium"></span></button>
+  </div>
   <div class="grid" id="adultGrid"></div>
 </div>
 
@@ -973,6 +994,10 @@
     <select id="searchGenreSelect">
       <option value="">အားလုံး</option>
     </select>
+    <label for="searchSourceSelect">Source:</label>
+    <select id="searchSourceSelect">
+      <option value="">အားလုံး</option>
+    </select>
   </div>
   <div class="grid" id="searchGrid"></div>
 </div>
@@ -1016,6 +1041,7 @@
         <button class="rating-btn" id="modalReportBtn">⚠️ Report</button>
       </div>
       <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-source" id="modalSource" style="display:none;"></div>
       <div class="modal-ep-list" id="modalEpList" style="display:none;"></div>
       <div class="modal-related" id="modalRelated" style="display:none;"></div>
     </div>
@@ -1376,6 +1402,7 @@ let seriesAccess = new Set();      // ဝယ်ပြီးသား seriesName 
 let seriesAccessUnsub = null;
 let pendingPlayId = null;    // movie id waiting on gate resolution
 let searchGenreFilter = '';  // genre dropdown value in search view
+let searchSourceFilter = ''; // source-site dropdown value in search view
 
 /* =========================================================
    3) NAVIGATION / VIEW ROUTING
@@ -2348,7 +2375,7 @@ function movieCardHtml(m){
     ${m.isPremium ? `<div class="card-premium">★ PREMIUM</div>` : ''}
     <div class="card-body">
       <div class="card-title">${esc(m.title)}</div>
-      <div class="card-meta">${CATEGORY_LABEL[m.category] || ''}${m.viewCount ? ` • ${formatViewCount(m.viewCount)} ကြည့်ရှု` : ''}</div>
+      <div class="card-meta">${CATEGORY_LABEL[m.category] || ''}${m.viewCount ? ` • ${formatViewCount(m.viewCount)} ကြည့်ရှု` : ''}${m.sourceSite ? ` • 🌐 ${esc(m.sourceSite)}` : ''}</div>
     </div></div>`;
 }
 function seriesCardHtml(s){
@@ -2452,14 +2479,29 @@ document.getElementById('searchGenreSelect').addEventListener('change', e => {
   searchGenreFilter = e.target.value;
   performSearch(document.getElementById('searchInput').value || document.getElementById('searchInputMobile').value);
 });
+/* Source-site filter — options are rebuilt from the distinct sourceSite
+   values on loaded movies (admin-defined, so there is no fixed list). */
+function refreshSourceFilterOptions(){
+  const sel = document.getElementById('searchSourceSelect');
+  if(!sel) return;
+  const sites = [...new Set(movies.map(m => (m.sourceSite || '').trim()).filter(Boolean))].sort();
+  const cur = searchSourceFilter;
+  sel.innerHTML = '<option value="">အားလုံး</option>' + sites.map(s => `<option value="${esc(s)}"${s === cur ? ' selected' : ''}>${esc(s)}</option>`).join('');
+  if(cur && !sites.includes(cur)) searchSourceFilter = '';
+}
+document.getElementById('searchSourceSelect').addEventListener('change', e => {
+  searchSourceFilter = e.target.value;
+  performSearch(document.getElementById('searchInput').value || document.getElementById('searchInputMobile').value);
+});
 
 function performSearch(query){
   query = query.trim().toLowerCase();
-  if(!query && !searchGenreFilter){ showView('home'); return; }
+  if(!query && !searchGenreFilter && !searchSourceFilter){ showView('home'); return; }
   const results = [];
   const seenSeries = new Set();
   movies.filter(m => m.category !== 'adult').forEach(m => {
     if(searchGenreFilter && !(m.genres || []).includes(searchGenreFilter)) return;
+    if(searchSourceFilter && (m.sourceSite || '').trim() !== searchSourceFilter) return;
     if(m.category === 'drama'){
       const key = (m.seriesName && m.seriesName.trim()) || m.title;
       const nameMatches = !query || key.toLowerCase().includes(query);
@@ -2502,20 +2544,70 @@ window.addEventListener('pageshow', clearSearchInputs);
    until adult video URLs are migrated to movies/{id}/private/stream (see
    getAdultVideoUrl + maxflix-adult-pin-server/), the URLs still sit on the
    public movie docs in the client cache and can be read from DevTools. */
+/* ---------- 18+ sub-tabs: Myanmar / Japan / International / Premium ----------
+   Country comes from the movie's `origin` field (set in Admin: Myanmar / Japan /
+   International). Older movies without `origin` fall back to genre tags, then
+   title keywords, then 'international' — so nothing disappears from All.
+   Premium uses the existing `isPremium` flag; the subscription gate in
+   openPlayer() is unchanged, so a Premium card still asks non-subscribers
+   to buy Premium when tapped. */
+let adultSubTab = 'all';
+function getAdultOrigin(m){
+  const raw = String(m.origin || m.country || m.region || '').trim().toLowerCase();
+  if(raw === 'myanmar' || raw === 'mm' || raw === 'burma') return 'myanmar';
+  if(raw === 'japan' || raw === 'jp' || raw === 'japanese' || raw === 'jav') return 'japan';
+  if(raw) return 'international';
+  const gs = (m.genres || []).map(g => String(g).toLowerCase());
+  if(gs.includes('myanmar')) return 'myanmar';
+  if(gs.includes('japan') || gs.includes('japanese')) return 'japan';
+  const tt = String(m.title || '').toLowerCase();
+  if(tt.includes('မြန်မာ') || tt.includes('myanmar')) return 'myanmar';
+  if(tt.includes('japan') || tt.includes('japanese') || tt.includes('jav')) return 'japan';
+  return 'international';
+}
+const ADULT_TAB_EMPTY = {
+  all: 'မထည့်ရသေးပါ',
+  myanmar: 'Myanmar 18+ မထည့်ရသေးပါ — Admin မှာ Origin ကို Myanmar လို့ ထည့်ပေးပါ',
+  japan: 'Japan 18+ မထည့်ရသေးပါ — Admin မှာ Origin ကို Japan လို့ ထည့်ပေးပါ',
+  international: 'International 18+ မထည့်ရသေးပါ',
+  premium: 'Premium 18+ မထည့်ရသေးပါ — Admin မှာ Premium = Yes လုပ်ပေးပါ'
+};
 function renderAdultSection(){
   const countEl = document.getElementById('adultCount');
   const grid = document.getElementById('adultGrid');
+  const tabsEl = document.getElementById('adultSubtabs');
   if(!adultUnlocked){
     countEl.textContent = '';
+    if(tabsEl) tabsEl.style.display = 'none';
     grid.innerHTML = `<div class="empty-page">🔒 ကြည့်ရှုရန် PIN လိုအပ်ပါသည်</div>`;
     return;
   }
   const adults = movies.filter(m => m.category === 'adult');
-  countEl.textContent = adults.length + ' ခု';
-  grid.innerHTML = adults.length ? adults.map(movieCardHtml).join('') : `<div class="empty-page">မထည့်ရသေးပါ</div>`;
+  const counts = {
+    all: adults.length,
+    myanmar: adults.filter(m => getAdultOrigin(m) === 'myanmar').length,
+    japan: adults.filter(m => getAdultOrigin(m) === 'japan').length,
+    international: adults.filter(m => getAdultOrigin(m) === 'international').length,
+    premium: adults.filter(m => m.isPremium).length
+  };
+  if(tabsEl){
+    tabsEl.style.display = 'flex';
+    tabsEl.querySelectorAll('.adult-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.adultTab === adultSubTab);
+      const c = b.querySelector('.cnt');
+      if(c) c.textContent = counts[b.dataset.adultTab] ? `(${counts[b.dataset.adultTab]})` : '';
+    });
+  }
+  let list = adults;
+  if(adultSubTab === 'premium') list = adults.filter(m => m.isPremium);
+  else if(adultSubTab !== 'all') list = adults.filter(m => getAdultOrigin(m) === adultSubTab);
+  countEl.textContent = list.length + ' ခု';
+  grid.innerHTML = list.length ? list.map(movieCardHtml).join('') : `<div class="empty-page">${ADULT_TAB_EMPTY[adultSubTab] || 'မထည့်ရသေးပါ'}</div>`;
   wireCards(grid);
 }
-
+document.querySelectorAll('#adultSubtabs .adult-subtab').forEach(b => {
+  b.addEventListener('click', () => { adultSubTab = b.dataset.adultTab; renderAdultSection(); });
+});
 function renderMyListSection(){
   const countEl = document.getElementById('mylistCount');
   const grid = document.getElementById('mylistGrid');
@@ -2859,26 +2951,43 @@ async function openPlayer(id){
   wrap.innerHTML = `<button class="modal-close" id="modalClose" aria-label="ပိတ်မည်">✕</button>`;
   document.getElementById('modalClose').onclick = () => history.back();
 
-  const videoEl = document.createElement('video');
-  videoEl.controls = true;
-  videoEl.autoplay = true;
-  videoEl.muted = true; // required by most browsers for reliable autoplay; user can unmute via controls
-  videoEl.playsInline = true; // keeps video inline on iOS instead of forcing fullscreen
-  videoEl.setAttribute('playsinline', '');
-  videoEl.setAttribute('webkit-playsinline', '');
-  wrap.appendChild(videoEl);
-  setupPlayerExtras(videoEl, m, wrap);
+  const hasOwnVideo = !!(playMovie.videoUrl || playMovie.videoUrlMobile);
+  if(hasOwnVideo){
+    const videoEl = document.createElement('video');
+    videoEl.controls = true;
+    videoEl.autoplay = true;
+    videoEl.muted = true; // required by most browsers for reliable autoplay; user can unmute via controls
+    videoEl.playsInline = true; // keeps video inline on iOS instead of forcing fullscreen
+    videoEl.setAttribute('playsinline', '');
+    videoEl.setAttribute('webkit-playsinline', '');
+    wrap.appendChild(videoEl);
+    setupPlayerExtras(videoEl, m, wrap);
 
-  const srcUrl = pickVideoUrl(playMovie);
-  playVideoSrc(videoEl, srcUrl, playMovie, wrap);
-  attachProgressTracking(videoEl, m);
+    const srcUrl = pickVideoUrl(playMovie);
+    playVideoSrc(videoEl, srcUrl, playMovie, wrap);
+    attachProgressTracking(videoEl, m);
+    wireAutoPlayNext(videoEl, m, wrap);
+  } else if(m.sourceUrl){
+    // Link-out-only movie: no video on Maxflix — show the source CTA in
+    // place of the player instead of a dead black video element.
+    wrap.insertAdjacentHTML('beforeend', `<div class="modal-no-video"><div style="font-size:36px;">🌐</div><div>ဒီ content က Maxflix မှာ တိုက်ရိုက် မရှိပါ — မူရင်း site မှာ ကြည့်ရှုနိုင်ပါသည်</div><a class="btn btn-primary" href="${esc(m.sourceUrl)}" target="_blank" rel="noopener">🌐 ${esc(m.sourceSite || 'မူရင်း Site')} မှာ ကြည့်မည်</a></div>`);
+  }
   db.collection('movies').doc(m.id).update({ viewCount: firebase.firestore.FieldValue.increment(1) }).catch(()=>{});
-  wireAutoPlayNext(videoEl, m, wrap);
 
   document.getElementById('modalTitle').textContent = m.title;
   const seriesTag = m.category === 'drama' && m.seriesName ? `${esc(m.seriesName)} · Ep ${m.episodeNumber||''} · ` : '';
   document.getElementById('modalMeta').innerHTML = seriesTag + (CATEGORY_LABEL[m.category]||'') + (m.duration ? ' • ' + esc(m.duration) : '') + (m.viewCount ? ' • ' + formatViewCount(m.viewCount) + ' ကြည့်ရှု' : '') + (m.genres && m.genres.length ? ' • ' + m.genres.map(esc).join(', ') : '');
   document.getElementById('modalDesc').textContent = m.desc || '';
+  const srcRow = document.getElementById('modalSource');
+  if(m.sourceUrl){
+    srcRow.style.display = 'flex';
+    srcRow.innerHTML = `<a class="btn btn-primary" href="${esc(m.sourceUrl)}" target="_blank" rel="noopener">🌐 ${esc(m.sourceSite || 'မူရင်း Site')} မှာ ကြည့်မည်</a><span class="modal-source-note">Maxflix ပြင်ပ site ကို ဖွင့်ပါမယ်</span>`;
+  } else if(m.sourceSite){
+    srcRow.style.display = 'flex';
+    srcRow.innerHTML = `<span class="modal-source-name">🌐 Source: ${esc(m.sourceSite)}</span>`;
+  } else {
+    srcRow.style.display = 'none'; srcRow.innerHTML = '';
+  }
   wireModalRatingButtons(m);
   renderModalEpList(m, myToken);
   renderModalRelated(m);
@@ -3135,6 +3244,7 @@ function subscribeMovies(){
     movies = Object.values(moviesById);
     hasMoreMovies = snap.docs.length === moviesLimit; // heuristic: a full page suggests more may exist
     render();
+    refreshSourceFilterOptions();
     updateLoadMoreVisibility();
   }, err => {
     document.getElementById('rowsWrap').innerHTML =
@@ -3159,6 +3269,7 @@ function subscribeCategory(category){
     movies = Object.values(moviesById);
     categoryHasMore[category] = snap.docs.length === categoryLimits[category];
     render();
+    refreshSourceFilterOptions();
     updateLoadMoreVisibility();
     tryRestoreSeries(); // completes a pending series-page restore once drama data is in
   }, err => {
@@ -3173,6 +3284,7 @@ function subscribeCategory(category){
         movies = Object.values(moviesById);
         categoryHasMore[category] = false;
         render();
+        refreshSourceFilterOptions();
         updateLoadMoreVisibility();
         tryRestoreSeries();
       }, e2 => console.error(`[maxflix] ${category} fallback listener error:`, e2));
