@@ -1159,7 +1159,7 @@
       </div>
       <div class="pay-info" id="payInfoBox"></div>
       <div class="field"><label>ပေးချေမှု နည်းလမ်း</label>
-        <select id="fPayMethod"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYA">AYAPay</option></select>
+        <select id="fPayMethod"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYAPay">AYAPay</option></select>
       </div>
       <div class="field"><label>Transaction ID / ငွေလွှဲအမှတ် *</label><input type="text" id="fTxnId" placeholder="Transaction ID နောက်ဆုံး ၅လုံး ထည့်ပါ"></div>
       <div class="field"><label>ပြေစာ ပုံ (Screenshot)</label>
@@ -1272,8 +1272,8 @@ const PAYMENT_CONFIG = {
   kbzpayNumber: "09446627892",
   kbzpayName: "Hla Kyi Aung",
   wavepayNumber: "09446627892",
-  wavepayName: "Hla Kyi Aung"
-  ayapayNumber: "09446627892"
+  wavepayName: "Hla Kyi Aung",
+  ayapayNumber: "09446627892",
   ayapayName: "Hla Kyi Aung"
 };
 
@@ -1958,6 +1958,7 @@ function updatePayInfoBox(){
   document.getElementById('payInfoBox').innerHTML = `
     <div class="row"><span>KBZPay</span><b>${esc(PAYMENT_CONFIG.kbzpayNumber)} (${esc(PAYMENT_CONFIG.kbzpayName)})</b></div>
     <div class="row"><span>WavePay</span><b>${esc(PAYMENT_CONFIG.wavepayNumber)} (${esc(PAYMENT_CONFIG.wavepayName)})</b></div>
+    <div class="row"><span>AYAPay</span><b>${esc(PAYMENT_CONFIG.ayapayNumber)} (${esc(PAYMENT_CONFIG.ayapayName)})</b></div>
     <div class="row"><span>ဈေးနှုန်း</span><b>${plan.price.toLocaleString()} MMK (${esc(plan.label)})</b></div>`;
 }
 document.getElementById('fPremiumPlan').addEventListener('change', updatePayInfoBox);
