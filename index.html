@@ -1159,9 +1159,9 @@
       </div>
       <div class="pay-info" id="payInfoBox"></div>
       <div class="field"><label>ပေးချေမှု နည်းလမ်း</label>
-        <select id="fPayMethod"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option></select>
+        <select id="fPayMethod"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYA">AYAPay</option></select>
       </div>
-      <div class="field"><label>Transaction ID / ငွေလွှဲအမှတ် *</label><input type="text" id="fTxnId" placeholder="ငွေလွှဲပြီးရင် Transaction ID ကူးထည့်ပါ"></div>
+      <div class="field"><label>Transaction ID / ငွေလွှဲအမှတ် *</label><input type="text" id="fTxnId" placeholder="Transaction ID နောက်ဆုံး ၅လုံး ထည့်ပါ"></div>
       <div class="field"><label>ပြေစာ ပုံ (Screenshot)</label>
         <input type="file" id="fSlipFile" class="slip-pick" accept="image/*">
         <img id="slipPreview" class="slip-preview" alt="ပြေစာ ပုံ ကြည့်ရန်">
@@ -1273,15 +1273,17 @@ const PAYMENT_CONFIG = {
   kbzpayName: "Hla Kyi Aung",
   wavepayNumber: "09446627892",
   wavepayName: "Hla Kyi Aung"
+  ayapayNumber: "09446627892"
+  ayapayName: "Hla Kyi Aung"
 };
 
 // Premium plans — ကာလအလိုက် ဈေးနှုန်း (dropdown ထဲ ဒီစီစဉ်အတိုင်း ပေါ်ပါမယ်)
 // ပြောင်းချင်ရင် ဒီ list ကိုပဲ ပြင်ပါ — admin.html ထဲမှာ ပြင်စရာ မလိုပါ (planDays/planId ကို request doc ထဲ save ထားလို့ admin ဘက်က auto ဖတ်ပါတယ်)
 const PREMIUM_PLANS = [
-  { id: '1m', label: '၁ လ', days: 30, price: 2000 },
-  { id: '3m', label: '၃ လ', days: 90, price: 5000 },
-  { id: '6m', label: '၆ လ', days: 180, price: 8000 },
-  { id: 'lifetime', label: 'Lifetime (တစ်သက်တာ)', days: null, price: 20000 }
+  { id: '1m', label: '၁ လ', days: 30, price: 3000 },
+  { id: '3m', label: '၃ လ', days: 90, price: 8000 },
+  { id: '6m', label: '၆ လ', days: 180, price: 15000 },
+  { id: 'lifetime', label: 'Lifetime (တစ်သက်တာ)', days: null, price: 30000 }
 ];
 
 const PLACEHOLDER_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(
